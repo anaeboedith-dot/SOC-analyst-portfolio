@@ -49,3 +49,12 @@ I reason through full attack scenarios and connect the stages without prompting.
 ## What I am moving to next
 
 Enumeration, digging into the exposed SMB service on port 445 to pull users, shares, and the detail that sets up a break-in. From there: vulnerability analysis, turning findings into a confirmed way in, then hands-on exploitation against my Windows target and post exploitation, carried through to retrieving data from a target I am authorized to test. Once I can run a complete attack myself, I turn the lens around into SOC and blue team work: logging with Sysmon, reading Windows and Linux logs, standing up a SIEM, and writing detections aimed first at the exact techniques I learned to run.
+
+## Enumeration
+Offensive Module 3, Enumeration, completed. 
+
+Enumeration actively connects to open services to extract specific detail, the step beyond scanning. I enumerated SMB on port 445 using nmap SMB scripts and enum4linux. I pulled the exact OS, Windows 8.1 build 9600, the computer name WIN-1L9A5R94N4F, and the workgroup, and confirmed hidden administrative shares exist. The target refused a null session, an anonymous no-credential connection, which blocked deeper anonymous enumeration. 
+
+I learned this is a realistic, well-secured response, and that a blocked approach is information, not failure: with anonymous access closed, the attacker pivots to asking whether the service itself has an exploitable flaw. 
+
+I also learned the nmap syntax rule that a flag's list is comma-separated with no spaces, while command pieces are space-separated.
