@@ -6,7 +6,7 @@ Documenting my path into defensive security, built the hard way: offense first, 
 
 You cannot catch what you do not understand. Before learning to defend a network, I learned how an attacker sees it, moves through it, and leaves traces behind. That attacker's lens is what this portfolio is built on, and it is what separates detection that works from detection that only looks good on paper.
 
-## Foundations completed
+## Week 1: Security foundations
 
 ### Core security concepts
 I can frame any attack or alert through the CIA triad, confidentiality, integrity, and availability, and identify which one is under threat in seconds. I work fluently with the vocabulary that security runs on: vulnerability, threat, risk, asset, exploit, payload, attack surface, and zero day, and I can tell them apart in a live scenario rather than just define them.
@@ -20,19 +20,27 @@ I can walk an intrusion through reconnaissance, scanning, gaining access, mainta
 ### Attacker profiles
 I can distinguish attacker types by motive and behavior, from script kiddies to insiders to advanced persistent threats, and explain why the profile tells a defender what to expect and what to hunt for.
 
-## Hands-on lab work
-
-I built and ran everything in an isolated VMware lab, Kali Linux as the attacker machine, Windows as the target, sealed on an internal network so nothing leaks out.
-
 ### First reconnaissance with nmap
-I confirmed reachability between the two machines, then scanned my Windows target and read the results like an analyst. The firewall silently filtered 999 of the top 1000 ports, leaving one open door at port 5357. I then ran version detection and pulled the exact software behind that port, Microsoft HTTPAPI httpd 2.0, along with confirmation the host was Windows. That single detail is what an attacker uses to research known weaknesses, and seeing it from the target's side showed me precisely what a scan leaves behind for a defender to catch.
+I built an isolated VMware lab, Kali Linux as the attacker machine and Windows as the target, sealed so nothing leaks out. I confirmed reachability between the two machines, then scanned my Windows target and read the results like an analyst. The firewall silently filtered 999 of the top 1000 ports, leaving one open door at port 5357. I ran version detection and pulled the exact software behind that port, Microsoft HTTPAPI httpd 2.0, along with confirmation the host was Windows. That single detail is what an attacker uses to research known weaknesses, and seeing it from the target's side showed me what a scan leaves behind for a defender to catch.
 
-### The defender's takeaway
-Both scans wrote a scanning signature onto the target, many connection attempts from one source in a short window. Because I ran the attack myself, I know exactly what that pattern looks like in the logs, which is the first thing I will learn to alert on.
+### Bridging to defense
+I can explain how an attack unfolds end to end and name a detection opportunity at each step. I work with MITRE ATT&CK as the map of real attacker behavior, and I can place a technique like active scanning under its tactic and find the detection guidance that goes with it. My nmap work maps cleanly to the reconnaissance tactic and the active scanning technique, which is the kind of translation a SOC analyst does every day.
 
-## Bridging to defense
+## Week 2: Offensive operations
 
-I can explain how an attack unfolds end to end and name a detection opportunity at each step. I work with MITRE ATT&CK as the map of real attacker behavior, and I can place a technique like active scanning under its tactic and find the detection guidance that goes with it. The nmap work I did maps cleanly to the reconnaissance tactic and the active scanning technique, which is the kind of translation a SOC analyst does every day.
+### Reconnaissance and footprinting
+I can run the information-gathering phase that opens every real attack. I know the difference between passive recon, reading public sources through OSINT without ever touching the target, and active recon, which queries the target directly and can be noticed. I know the three categories of information footprinting collects, network, system, and organizational, and why a single job advert can be dangerous: it leaks staff emails and the exact software a company runs, handing an attacker both a phishing list and a list of technologies to find weaknesses in.
+
+### Scanning
+I understand scanning from the packet up. I can explain the TCP three-way handshake, SYN, SYN-ACK, ACK, and read the port states that every scan sorts targets into: open, closed, and filtered. I know the main scan types and their flags and when to use each: the half-open SYN scan with -sS, the full connect scan with -sT, UDP scanning with -sU, host discovery with -sn, forcing a scan on a ping-blocking host with -Pn, service and version detection with -sV, OS detection with -O, the aggressive all-in-one with -A, port selection with -p, -p- and -F, and timing with -T4.
+
+I ran this live in my lab. I performed host discovery across the whole network range with a ping sweep, separated the real target from the virtual network infrastructure by its MAC address, then ran a full SYN, version, and OS scan. It revealed the Windows file-sharing trio, ports 135, 139, and 445, with SMB on port 445 as the key attack surface on an older Windows build, exactly the kind of exposed, outdated service an attacker hunts for. I also worked with Zenmap, the graphical version of nmap, so I can read results in both the terminal and a table view.
+
+### How I read a scan
+I read results the way an attacker does: open ports first, then the service and version on each, then the high-value services like SMB, remote desktop, and SSH, then the operating system, and finally anything outdated, because old software has ready-made exploits. I also learned to distrust a result that looks too good to be true: a scan reporting hundreds of random open ports is almost never real, and a believable result is a short, honest list.
+
+### Scope discipline
+Every scan I run is against a machine I own or am explicitly authorized to test, never a real or third-party system. I verify the target address before every scan and keep my lab sealed on a host-only network, because the line between a legal exercise and an illegal one can be a single mistyped digit.
 
 ## Strengths I bring
 
@@ -40,4 +48,4 @@ I reason through full attack scenarios and connect the stages without prompting.
 
 ## What I am moving to next
 
-Deeper offensive operations in the lab: footprinting and open source intelligence, full scanning and enumeration, vulnerability analysis, hands-on exploitation against my Windows target, and post exploitation, carried through to retrieving data from a target I am authorized to test. Once I can run a complete attack myself, I turn the lens around and move into SOC and blue team work: logging with Sysmon, reading Windows and Linux logs, standing up a SIEM, and writing detections aimed first at the exact techniques I learned to run.
+Enumeration, digging into the exposed SMB service on port 445 to pull users, shares, and the detail that sets up a break-in. From there: vulnerability analysis, turning findings into a confirmed way in, then hands-on exploitation against my Windows target and post exploitation, carried through to retrieving data from a target I am authorized to test. Once I can run a complete attack myself, I turn the lens around into SOC and blue team work: logging with Sysmon, reading Windows and Linux logs, standing up a SIEM, and writing detections aimed first at the exact techniques I learned to run.
