@@ -1,66 +1,43 @@
-# SOC Analyst Portfolio
+SOC Analyst Portfolio
 
-Documenting my path into defensive security, built the hard way: offense first, so my defense rests on real understanding rather than theory. This portfolio runs from offensive hacking through to defensive and SOC work, and every entry is work I actually did, in my own isolated lab, with the frameworks professionals use.
+Hands-on security work carried out in an isolated home lab, documented as I go. The through-line is simple: learn to attack a system properly, then turn around and read that same attack from the defender's side. Everything here is run against purpose-built or intentionally vulnerable machines on a host-only network, with no connection to the internet or any real system.
 
-## Why offense first
+The goal is a SOC analyst role, backed by the ability to recognize an attack in the logs because I have run it myself.
 
-You cannot catch what you do not understand. Before learning to defend a network, I learned how an attacker sees it, moves through it, and leaves traces behind. That attacker's lens is what this portfolio is built on, and it is what separates detection that works from detection that only looks good on paper.
+The lab
+Attacker: Kali Linux
+Targets: a Windows 8.1 workstation, a Metasploitable 2 Linux host, and a Windows domain (lab.local) with a Windows Server 2022 domain controller and two Windows 11 workstations joined to it
+Network: host-only, isolated, three machines reachable to each other and nothing else
+Platform: VMware Workstation
 
-## Week 1: Security foundations
+Progress
 
-### Core security concepts
-I can frame any attack or alert through the CIA triad, confidentiality, integrity, and availability, and identify which one is under threat in seconds. I work fluently with the vocabulary that security runs on: vulnerability, threat, risk, asset, exploit, payload, attack surface, and zero day, and I can tell them apart in a live scenario rather than just define them.
+Week 1: Foundations Core security concepts (the CIA triad, attacker profiles), the cyber kill chain, and the five phases of hacking. Built the lab, ran the first nmap scans between the Kali attacker and a Windows target, and mapped the phases onto MITRE ATT&CK as the bridge to defense.
 
-### The cyber kill chain
-I can trace an attack across all seven stages, from reconnaissance to actions on objectives, and name the point at each stage where a defender can break the chain and stop the attack. Breaking an early link beats cleaning up a late one, and I can show exactly where those links sit.
+Week 2: Reconnaissance and scanning Footprinting and reconnaissance, scan types and the TCP handshake, nmap flags and Zenmap, and reading scan results to tell a live host and an open service apart. Set the working rule that holds across everything here: only test systems I own or am authorized to test.
 
-### The five phases of hacking
-I can walk an intrusion through reconnaissance, scanning, gaining access, maintaining access, and covering tracks, and map each phase onto the kill chain. I understand why covering tracks targets the logs, and why defenders ship logs to a separate protected store so the evidence survives even when the local copy is wiped.
+Week 3: Enumeration, vulnerability analysis, and exploitation SMB enumeration on port 445, credentialed share access with smbclient, and vulnerability analysis of MS17-010 (EternalBlue) on the Windows 8.1 target. Exploited it with Metasploit to a Meterpreter session running as NT AUTHORITY\SYSTEM, then dumped credential hashes and exfiltrated a file. Walked covering tracks as the final offensive phase.
 
-### Attacker profiles
-I can distinguish attacker types by motive and behavior, from script kiddies to insiders to advanced persistent threats, and explain why the profile tells a defender what to expect and what to hunt for.
+Lab expansion Populated both machines with realistic assets (local users, groups, department shares with real files, running services) so enumeration returns something worth reading. Added Metasploitable 2 as a second target type, giving a connected three-machine lab. Installed and organized a full offensive toolkit on Kali (netexec, enum4linux-ng, impacket, evil-winrm, nikto, gobuster, smbmap, alongside the built-in nmap, Metasploit, searchsploit, hydra, hashcat, and john) and stood up Greenbone / OpenVAS for authenticated vulnerability scanning.
 
-### First reconnaissance with nmap
-I built an isolated VMware lab, Kali Linux as the attacker machine and Windows as the target, sealed so nothing leaks out. I confirmed reachability between the two machines, then scanned my Windows target and read the results like an analyst. I ran version detection to pull the exact software behind an open port, which is what an attacker uses to research known weaknesses, and seeing it from the target's side showed me what a scan leaves behind for a defender to catch.
+Metasploitable 2 attacks Worked each exposed service as a full kill chain, break in, hold access, take data, cover tracks, and write it up. The vsFTPd 2.3.4 backdoor to a Meterpreter session is one example in the featured walkthrough.
 
-### Bridging to defense
-I can explain how an attack unfolds end to end and name a detection opportunity at each step. I work with MITRE ATT&CK as the map of real attacker behavior, and I can place a technique like active scanning under its tactic and find the detection guidance that goes with it.
+Active Directory Built a Windows Server 2022 domain controller and promoted it to a new forest, lab.local, then built a realistic mini organization on it: departmental OUs, security groups, eleven user accounts, department file shares locked down with layered share and NTFS permissions, and a Group Policy login banner enforced across two domain-joined Windows 11 workstations. Confirmed segmentation by checking that a Finance user is correctly denied the HR share. The full build is documented in its own repository: active-directory-lab.
 
-## Week 2: Offensive operations
+Active Directory attack and detection Attacked the domain from Kali, starting with a foothold as a standard user. The privilege-escalation attempt was blocked: Microsoft Defender quarantined each payload, and Tamper Protection refused every attempt to switch Defender off, including a registry edit made in Safe Mode. That failure is the lesson, so I read it from the other side.
 
-### Reconnaissance and footprinting
-I can run the information-gathering phase that opens every real attack. I know the difference between passive recon, reading public sources through OSINT without ever touching the target, and active recon, which queries the target directly and can be noticed. I know the three categories of information footprinting collects, network, system, and organizational, and why a single job advert can be dangerous: it leaks staff emails and the exact software a company runs, handing an attacker both a phishing list and a list of technologies to find weaknesses in.
+The defender's view Read the same attack back from the workstation's own logs in Event Viewer. The Defender operational log showed the payloads detected and quarantined (events 1116 and 1117). The PowerShell operational log captured the attacker's obfuscated command in plain text (event 4104). The Security log tied a standard user logon (4624) to the processes it then spawned (4688). Mapping each attacker action to the events it leaves behind is the core SOC skill this portfolio is built around.
 
-### Scanning
-I understand scanning from the packet up. I can explain the TCP three-way handshake, SYN, SYN-ACK, ACK, and read the port states every scan sorts targets into: open, closed, and filtered. I know the main scan types and flags and when to use each: the half-open SYN scan with -sS, the connect scan with -sT, UDP with -sU, host discovery with -sn, forcing a scan on a ping-blocking host with -Pn, service and version detection with -sV, OS detection with -O, the aggressive all-in-one with -A, port selection with -p, -p- and -F, and timing with -T4. Live in my lab I ran host discovery, identified the real target by its MAC address, and ran a full SYN, version, and OS scan that exposed the Windows file-sharing trio, ports 135, 139, and 445, with SMB on 445 as the key attack surface on an older Windows build.
+Tools
 
-### How I read a scan
-I read results the way an attacker does: open ports first, then the service and version on each, then high-value services like SMB, remote desktop, and SSH, then the operating system, and finally anything outdated, because old software has ready-made exploits. I also learned to distrust a result that looks too good to be true: a scan reporting hundreds of random open ports is almost never real.
+Kali Linux, nmap, Zenmap, Metasploit, smbclient, enum4linux-ng, netexec, impacket, evil-winrm, Greenbone / OpenVAS, Windows Server 2022, Windows Event Viewer, VMware Workstation.
 
-### Scope discipline
-Every scan I run is against a machine I own or am explicitly authorized to test, never a real or third-party system. I verify the target address before every scan and keep my lab sealed on a host-only network, because the line between a legal exercise and an illegal one can be a single mistyped digit.
+Featured walkthrough
 
-## Week 3: Breaking in, from enumeration to full control
+See the full attack-and-detect walkthrough: Attack-and-Detect
 
-### Enumeration
-I enumerated SMB on port 445 with nmap SMB scripts and enum4linux, pulling the exact OS (Windows 8.1 build 9600), the computer name, the workgroup, and confirmation that hidden administrative shares existed. The target refused anonymous null-session access, a well-secured response, so I pivoted. I then built a realistic lab, with users, groups, and shares of differing permissions on Windows and SSH, FTP, web, and Samba services on Kali, and ran credentialed SMB enumeration from both sides: from Kali I listed the shares with a valid login, connected into a restricted share, and exfiltrated a confidential file, and from Windows I enumerated Kali's services and pulled its exact Samba version. The lesson underneath it all: a single valid credential turns a denied enumeration into full access.
+A complete attack chain run end to end, then read back from the Windows logs. It covers scanning, enumeration, exploitation to SYSTEM, a second target, a domain foothold where privilege escalation was blocked, and the Defender, Security, and PowerShell events each step generated. This is the clearest single picture of what the work has built toward.
 
-### Vulnerability analysis
-I can judge whether a weakness actually matters to an attacker, not just that it exists. I weigh four things: the impact, where remote code execution is the top prize because it means running my own code on the target; whether it needs a login, since an unauthenticated flaw is far more dangerous; whether it is reachable over the network; and whether a ready-made exploit exists. I ran nmap's MS17-010 script against my target and confirmed it VULNERABLE to EternalBlue, CVE-2017-0143, a high-risk unauthenticated remote code execution flaw in SMBv1, the same weakness behind the WannaCry outbreak. It scored on all four counts, which marked it as the way in.
+Next
 
-### Gaining access
-I used Metasploit to turn that confirmed weakness into a real break-in. I loaded the EternalBlue exploit module, set the target and my own callback address, and learned the subtle naming rules of the framework. When the first attempt did not land a session, I tuned it with valid SMB credentials to make it reliable, exactly the kind of adjustment real exploitation takes, and landed a Meterpreter session on the target.
-
-### Post-exploitation
-Inside the machine, getuid confirmed I was running as NT AUTHORITY SYSTEM, the most powerful account on Windows, so no privilege escalation was even needed. I read the system from the inside, dumped every account's password hash with hashdump, and recognized that several accounts, including the Administrator, carried the well-known empty-password hash, meaning they had no password at all. I then browsed the file system and downloaded a confidential file from the target to my own machine. That is the full chain: recon, scan, enumerate, confirm the flaw, exploit, rise to SYSTEM, steal credentials and data.
-
-### The defender's view
-Every step of that intrusion left a trail: the exploit traffic over SMB, a new SYSTEM-level process, the password database being read, and a file leaving the machine. Because I ran the attack myself, I know exactly what this sequence looks like in the logs, which is the precise telemetry I will build detections for on the defensive side.
-
-## Strengths I bring
-
-I reason through full attack scenarios and connect the stages without prompting. I am comfortable at the keyboard in a real lab, reading live tool output rather than following steps blindly, and I can tune an attack when the first attempt does not work. I retain and build on what I learn across sessions, and I approach every system through both the attacker's intent and the defender's response at once.
-
-## What I am moving to next
-
-Finishing the offensive track with covering tracks, how attackers try to hide what they did, then a full end-to-end attack challenge on a fresh target that I run from scratch. After that I turn the lens around into SOC and blue team work: logging with Sysmon, reading Windows and Linux logs, alert triage with MITRE ATT&CK, standing up a SIEM, and writing detections aimed first at the exact techniques I now know how to run.
+Rebuild a standalone target and run the full attack again for speed and repetition, then move into the defensive track in depth: Sysmon, structured log analysis, a SIEM, writing detections for the attacks above, and running an incident end to end.
