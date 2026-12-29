@@ -57,4 +57,7 @@ A complete attack chain run end to end, then read back from the Windows logs. It
 
 ## Next
 
-Rebuild a standalone target and run the full attack again for speed and repetition, then move into the defensive track in depth: Sysmon, structured log analysis, a SIEM, writing detections for the attacks above, and running an incident end to end.
+Rebuild a standalone target and run the full attack again for speed and repetition
+See the full host-compromise walkthrough: [Full-Host-Compromise](Full-Host-Compromise/), 
+ 
+Then move into the defensive track in depth: Sysmon, Splunk, structured log analysis, a SIEM, writing detections for the attacks above, and running an incident end to end.
