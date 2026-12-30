@@ -61,3 +61,4 @@ Rebuild a standalone target and run the full attack again for speed and repetiti
 See the full host-compromise walkthrough: [Full-Host-Compromise](Full-Host-Compromise/), 
  
 Then move into the defensive track in depth: Sysmon, Splunk, structured log analysis, a SIEM, writing detections for the attacks above, and running an incident end to end.
+See the BloodHound attack-path mapping walkthrough: [BloodHound-Attack-Path-Mapping](BloodHound-Attack-Path-Mapping/)
